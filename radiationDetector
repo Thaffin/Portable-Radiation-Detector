@@ -1,0 +1,864 @@
+# IoT-Based Handheld Geiger Counter Using ESP32
+
+## Project Overview
+
+This project presents a portable IoT-based handheld Geiger counter developed using an ESP32 microcontroller and a Geiger-Müller (GM) tube.
+
+The device detects ionising radiation and measures radiation intensity in Counts Per Minute (CPM). The measured CPM can also be converted into an estimated radiation dose rate in microSieverts per hour (µSv/h) using a calibration factor appropriate to the GM tube.
+
+Radiation information is displayed locally on an OLED display and can also be transmitted through Wi-Fi to an IoT platform such as Blynk, allowing radiation levels to be monitored remotely using a smartphone.
+
+A buzzer provides an audible indication when radiation events are detected.
+
+---
+
+## Objective
+
+The main objectives of this project are:
+
+* Develop a compact handheld radiation detector.
+* Detect ionising radiation using a Geiger-Müller tube.
+* Process radiation pulses using an ESP32.
+* Calculate radiation intensity in CPM.
+* Estimate radiation dose rate in µSv/h.
+* Display real-time radiation readings on an OLED display.
+* Provide audible radiation indication using a buzzer.
+* Send radiation measurements through Wi-Fi.
+* Monitor radiation levels remotely using Blynk IoT.
+* Develop a rechargeable and portable radiation monitoring system.
+
+---
+
+## Problem Statement
+
+Ionising radiation cannot be detected directly by human senses. Excessive exposure to radiation can cause serious health risks, making radiation monitoring important in environments involving radioactive materials.
+
+Radiation leaks or contamination may occur in nuclear facilities, medical imaging centres, research laboratories, industrial testing facilities and environmental monitoring areas.
+
+Commercial radiation monitoring equipment can also be expensive or unsuitable for simple educational and IoT applications.
+
+This project therefore aims to develop a low-cost, portable and IoT-enabled radiation monitoring device capable of detecting radiation in real time and providing both local and remote monitoring.
+
+---
+
+## Features
+
+* Real-time radiation detection
+* Counts Per Minute (CPM) measurement
+* Estimated radiation dose measurement in µSv/h
+* OLED radiation display
+* Built-in ESP32 Wi-Fi connectivity
+* Blynk IoT monitoring
+* Radiation event buzzer indication
+* Rechargeable battery operation
+* Portable handheld design
+* Remote radiation monitoring
+* Expandable radiation warning system
+
+---
+
+## Hardware Components
+
+| Component               | Quantity | Purpose                                       |
+| ----------------------- | -------: | --------------------------------------------- |
+| ESP32 Development Board |        1 | Main microcontroller and Wi-Fi communication  |
+| Geiger Counter Module   |        1 | Radiation detection circuit                   |
+| Geiger-Müller Tube      |        1 | Detects ionising radiation                    |
+| 0.96-inch OLED Display  |        1 | Displays CPM and dose rate                    |
+| 18650 Li-ion Battery    |        1 | Portable power supply                         |
+| Battery Charger Module  |        1 | Battery charging                              |
+| Buzzer                  |        1 | Radiation event/audio indication              |
+| BC547 Transistor        |        1 | Signal switching/amplification where required |
+| 1 kΩ Resistor           |        1 | Current limiting                              |
+| 3D Printed Enclosure    |        1 | Handheld protective enclosure                 |
+
+---
+
+## Software Requirements
+
+* Arduino IDE
+* ESP32 Board Package
+* Blynk IoT
+* Adafruit GFX Library
+* Adafruit SSD1306 Library
+* Wi-Fi connection
+
+---
+
+## System Architecture
+
+```text
+       Ionising Radiation
+               |
+               v
+      +-----------------+
+      | Geiger-Muller   |
+      |      Tube       |
+      +--------+--------+
+               |
+               v
+      +-----------------+
+      | Geiger Counter  |
+      |     Module      |
+      +--------+--------+
+               |
+               | Pulses
+               v
+         +-----------+
+         |   ESP32   |
+         +-----+-----+
+               |
+       +-------+---------+
+       |       |         |
+       v       v         v
+     OLED    Buzzer    Wi-Fi
+                         |
+                         v
+                    Blynk Cloud
+                         |
+                         v
+                   Smartphone App
+```
+
+---
+
+## Working Principle
+
+### 1. Radiation Detection
+
+When ionising radiation interacts with the Geiger-Müller tube, it ionises the gas inside the tube.
+
+The GM tube is capable of detecting ionising radiation depending on the characteristics of the particular tube being used.
+
+### 2. Pulse Generation
+
+Each detected radiation event produces an electrical pulse through the Geiger counter module.
+
+The pulse represents a detected radiation event.
+
+### 3. Pulse Processing
+
+The output pulse from the Geiger counter module is connected to an interrupt-capable GPIO pin of the ESP32.
+
+The ESP32 counts each incoming pulse using an interrupt function.
+
+### 4. CPM Calculation
+
+The number of detected radiation events is converted into Counts Per Minute (CPM).
+
+For a measurement interval of `T` seconds:
+
+```text
+CPM = Pulse Count × (60 / T)
+```
+
+For example, if 12 pulses are detected during a 10-second measurement:
+
+```text
+CPM = 12 × (60 / 10)
+
+CPM = 72
+```
+
+Therefore, the measured radiation count is 72 CPM.
+
+### 5. Radiation Dose Calculation
+
+CPM can be converted into an estimated radiation dose rate using:
+
+```text
+Dose Rate (µSv/h) = CPM × Calibration Factor
+```
+
+The calibration factor depends on the specific Geiger-Müller tube and detector circuit being used.
+
+The correct calibration factor should be obtained from the GM tube/module documentation or determined by calibration against a known reference instrument.
+
+### 6. OLED Display
+
+The ESP32 displays the calculated radiation information on the OLED screen.
+
+Example:
+
+```text
+Radiation Monitor
+
+CPM: 72
+Dose: 0.41 uSv/h
+WiFi: Connected
+```
+
+### 7. IoT Monitoring
+
+The ESP32 connects directly to a Wi-Fi network using its built-in Wi-Fi capability.
+
+Radiation measurements are transmitted to Blynk IoT.
+
+The user can monitor CPM and estimated dose-rate values remotely using a smartphone.
+
+### 8. Audio Indication
+
+The buzzer provides an audible indication when radiation events are detected.
+
+The system can also be expanded to generate a continuous warning when radiation measurements exceed a configured threshold.
+
+---
+
+## Example Pin Configuration
+
+| Device              | ESP32 Pin |
+| ------------------- | --------- |
+| Geiger Pulse Output | GPIO 27   |
+| OLED SDA            | GPIO 21   |
+| OLED SCL            | GPIO 22   |
+| Buzzer              | GPIO 26   |
+| OLED VCC            | 3.3 V     |
+| OLED GND            | GND       |
+
+Note: Pin assignments may need to be changed according to the actual Geiger counter module and ESP32 development board being used.
+
+---
+
+## ESP32 Source Code
+
+```cpp
+#include <WiFi.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include <BlynkSimpleEsp32.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+#define GEIGER_PIN 27
+#define BUZZER_PIN 26
+
+Adafruit_SSD1306 display(
+  SCREEN_WIDTH,
+  SCREEN_HEIGHT,
+  &Wire,
+  -1
+);
+
+char auth[] = "YOUR_BLYNK_AUTH_TOKEN";
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+
+volatile unsigned long pulseCount = 0;
+
+unsigned long previousTime = 0;
+
+// Measurement period: 10 seconds
+const unsigned long interval = 10000;
+
+// Replace this value with the correct
+// calibration factor for your GM tube.
+const float CALIBRATION_FACTOR = 0.0057;
+
+// Called whenever a radiation pulse is detected
+void IRAM_ATTR radiationPulse() {
+  pulseCount++;
+}
+
+void setup() {
+
+  Serial.begin(115200);
+
+  pinMode(GEIGER_PIN, INPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  digitalWrite(BUZZER_PIN, LOW);
+
+  attachInterrupt(
+    digitalPinToInterrupt(GEIGER_PIN),
+    radiationPulse,
+    FALLING
+  );
+
+  // Start I2C
+  Wire.begin(21, 22);
+
+  // Start OLED display
+  if (!display.begin(
+        SSD1306_SWITCHCAPVCC,
+        0x3C)) {
+
+    Serial.println("OLED initialization failed");
+
+    while (true);
+  }
+
+  display.clearDisplay();
+
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+
+  display.setCursor(10, 20);
+  display.println("Radiation Monitor");
+
+  display.setCursor(25, 40);
+  display.println("Starting...");
+
+  display.display();
+
+  // Connect to Wi-Fi
+  WiFi.begin(ssid, pass);
+
+  Serial.print("Connecting to WiFi");
+
+  while (WiFi.status() != WL_CONNECTED) {
+
+    delay(500);
+
+    Serial.print(".");
+  }
+
+  Serial.println();
+  Serial.println("WiFi Connected");
+
+  // Connect to Blynk
+  Blynk.config(auth);
+
+  Blynk.connect();
+
+  previousTime = millis();
+}
+
+void loop() {
+
+  Blynk.run();
+
+  unsigned long currentTime = millis();
+
+  if (currentTime - previousTime >= interval) {
+
+    // Safely copy pulse count
+    noInterrupts();
+
+    unsigned long counts = pulseCount;
+
+    pulseCount = 0;
+
+    interrupts();
+
+    // Convert measurement period to seconds
+    float seconds = interval / 1000.0;
+
+    // Calculate CPM
+    float CPM = counts * (60.0 / seconds);
+
+    // Estimate radiation dose
+    float doseRate =
+      CPM * CALIBRATION_FACTOR;
+
+    // Serial Monitor output
+    Serial.print("CPM: ");
+
+    Serial.print(CPM);
+
+    Serial.print(" | Dose: ");
+
+    Serial.print(doseRate, 3);
+
+    Serial.println(" uSv/h");
+
+    // OLED display
+    display.clearDisplay();
+
+    display.setTextSize(1);
+
+    display.setCursor(0, 0);
+
+    display.println("Radiation Monitor");
+
+    display.setTextSize(2);
+
+    display.setCursor(0, 20);
+
+    display.print("CPM:");
+
+    display.println((int)CPM);
+
+    display.setTextSize(1);
+
+    display.setCursor(0, 48);
+
+    display.print("Dose: ");
+
+    display.print(doseRate, 3);
+
+    display.println(" uSv/h");
+
+    display.display();
+
+    // Send information to Blynk
+    Blynk.virtualWrite(V0, CPM);
+
+    Blynk.virtualWrite(V1, doseRate);
+
+    // Short buzzer indication
+    if (counts > 0) {
+
+      digitalWrite(BUZZER_PIN, HIGH);
+
+      delay(50);
+
+      digitalWrite(BUZZER_PIN, LOW);
+    }
+
+    previousTime = currentTime;
+  }
+}
+```
+
+---
+
+## Code Explanation
+
+### Radiation Pulse Counter
+
+```cpp
+volatile unsigned long pulseCount = 0;
+```
+
+This variable stores the number of detected radiation pulses.
+
+It is declared as `volatile` because its value can be changed by an interrupt.
+
+The interrupt function is:
+
+```cpp
+void IRAM_ATTR radiationPulse() {
+  pulseCount++;
+}
+```
+
+Every time the Geiger counter module generates a pulse, `pulseCount` increases by one.
+
+---
+
+### Interrupt Configuration
+
+```cpp
+attachInterrupt(
+  digitalPinToInterrupt(GEIGER_PIN),
+  radiationPulse,
+  FALLING
+);
+```
+
+The ESP32 monitors the Geiger counter output.
+
+When a falling-edge pulse is detected, the `radiationPulse()` function is executed.
+
+---
+
+### CPM Calculation
+
+```cpp
+float CPM = counts * (60.0 / seconds);
+```
+
+The program counts radiation events during the measurement interval and converts them into Counts Per Minute.
+
+For a 10-second measurement interval:
+
+```text
+CPM = counts × 6
+```
+
+---
+
+### Dose Calculation
+
+```cpp
+float doseRate =
+    CPM * CALIBRATION_FACTOR;
+```
+
+The measured CPM is multiplied by the calibration factor to estimate radiation dose rate.
+
+The calibration factor must match the actual Geiger-Müller tube used in the project.
+
+---
+
+### OLED Output
+
+The OLED displays:
+
+```text
+Radiation Monitor
+
+CPM: XX
+
+Dose: X.XXX uSv/h
+```
+
+This allows radiation levels to be monitored directly from the handheld device.
+
+---
+
+### Blynk Output
+
+```cpp
+Blynk.virtualWrite(V0, CPM);
+Blynk.virtualWrite(V1, doseRate);
+```
+
+The ESP32 sends:
+
+```text
+V0 = CPM
+V1 = Radiation Dose Rate
+```
+
+to the Blynk IoT platform.
+
+---
+
+## Blynk IoT Configuration
+
+Create a Blynk IoT project for the ESP32.
+
+Create two virtual datastreams:
+
+| Virtual Pin | Data                        |
+| ----------- | --------------------------- |
+| V0          | CPM                         |
+| V1          | Radiation dose rate (µSv/h) |
+
+The Blynk dashboard can contain:
+
+* CPM value display
+* Radiation dose-rate gauge
+* Radiation history graph
+* Radiation warning indicator
+
+Replace:
+
+```cpp
+char auth[] = "YOUR_BLYNK_AUTH_TOKEN";
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+```
+
+with your credentials when programming the ESP32.
+
+Do not upload your actual Wi-Fi password or Blynk authentication token to a public GitHub repository.
+
+---
+
+## Repository Structure
+
+The recommended GitHub repository structure is:
+
+```text
+IoT-Geiger-Counter-ESP32/
+|
+|-- README.md
+|
+|-- src/
+|   |-- geiger_counter_esp32.ino
+|
+|-- circuit/
+|   |-- circuit_diagram.png
+|
+|-- images/
+|   |-- prototype.jpg
+|   |-- oled_display.jpg
+|   |-- blynk_dashboard.jpg
+|
+|-- enclosure/
+|   |-- geiger_counter_case.stl
+|
+|-- docs/
+|   |-- project_presentation.pptx
+|
+|-- .gitignore
+|
+|-- LICENSE
+```
+
+---
+
+## Expected Output
+
+Example Serial Monitor output:
+
+```text
+CPM: 18 | Dose: 0.103 uSv/h
+CPM: 24 | Dose: 0.137 uSv/h
+CPM: 31 | Dose: 0.177 uSv/h
+CPM: 27 | Dose: 0.154 uSv/h
+```
+
+The actual readings depend on:
+
+* Radiation source
+* Background radiation
+* GM tube sensitivity
+* Detector efficiency
+* Measurement interval
+* Calibration factor
+
+---
+
+## Radiation Alert
+
+A threshold-based warning system can be added to the project.
+
+For example:
+
+```cpp
+if (doseRate > RADIATION_THRESHOLD) {
+
+  digitalWrite(BUZZER_PIN, HIGH);
+
+} else {
+
+  digitalWrite(BUZZER_PIN, LOW);
+}
+```
+
+The value of `RADIATION_THRESHOLD` should be selected according to the intended application, applicable safety guidance and the calibration of the detector.
+
+---
+
+## Applications
+
+The system can be used for:
+
+* Environmental radiation monitoring
+* Educational demonstrations
+* Research laboratories
+* Radiation survey experiments
+* Industrial radiation monitoring
+* Nuclear facility monitoring
+* Medical radiation monitoring
+* Radiation leak detection
+
+This prototype is primarily intended for educational and research purposes and should not replace certified radiation-safety equipment where calibrated measurements are required.
+
+---
+
+## Advantages
+
+* Portable and compact
+* Low-cost implementation
+* Real-time radiation monitoring
+* Wireless IoT connectivity
+* Smartphone monitoring
+* Local OLED display
+* Rechargeable battery operation
+* Easy to program and modify
+* Suitable for IoT projects
+* Suitable for embedded-system learning
+
+---
+
+## Future Improvements
+
+### GPS Radiation Mapping
+
+A GPS module can be added to record the geographical location associated with each radiation measurement.
+
+The system could store:
+
+```text
+Latitude
+Longitude
+CPM
+Dose Rate
+Timestamp
+```
+
+This information can be used to develop radiation maps.
+
+### Cloud Data Logging
+
+Radiation measurements can be continuously stored in a cloud database.
+
+This would allow historical radiation data to be analysed.
+
+### Smartphone Alerts
+
+The system can send smartphone notifications when radiation measurements exceed a configured threshold.
+
+### Radiation Graph
+
+The Blynk dashboard or a custom web application can display radiation measurements over time.
+
+Example:
+
+```text
+Radiation Level
+     |
+     |        *
+     |     *     *
+     |   *         *
+     | *             *
+     +--------------------> Time
+```
+
+### SD Card Data Logging
+
+An SD card module can be added to store radiation measurements locally.
+
+Example:
+
+```text
+Timestamp, CPM, Dose
+10:30:10, 21, 0.120
+10:30:20, 26, 0.148
+10:30:30, 30, 0.171
+```
+
+### Complete Radiation Mapping System
+
+Future versions can combine:
+
+```text
+ESP32
+  +
+Geiger-Muller Tube
+  +
+GPS Module
+  +
+Cloud Database
+  +
+Mobile Application
+```
+
+to develop a complete IoT-based radiation monitoring and mapping system.
+
+---
+
+## Project Development Plan
+
+| Week   | Activity                                 |
+| ------ | ---------------------------------------- |
+| Week 1 | Literature survey and project planning   |
+| Week 2 | Component selection and procurement      |
+| Week 3 | Circuit design and breadboard testing    |
+| Week 4 | ESP32 programming and debugging          |
+| Week 5 | OLED display integration                 |
+| Week 6 | Blynk IoT integration and system testing |
+| Week 7 | 3D enclosure design and assembly         |
+| Week 8 | Final testing and documentation          |
+
+---
+
+## Estimated Project Budget
+
+| Component           | Approximate Cost |
+| ------------------- | ---------------: |
+| ESP32               |             ₹300 |
+| Geiger Counter Kit  |           ₹2,500 |
+| OLED Display        |             ₹400 |
+| 18650 Battery       |             ₹250 |
+| Charger Module      |             ₹120 |
+| Buzzer              |              ₹30 |
+| BC547 Transistor    |              ₹10 |
+| Resistor            |               ₹5 |
+| 3D Printed Case     |             ₹300 |
+| **Estimated Total** |       **₹3,915** |
+
+---
+
+## Testing and Calibration
+
+The system should be tested in several stages.
+
+### Geiger Counter Testing
+
+Check whether the Geiger counter module produces pulses when radiation events are detected.
+
+### ESP32 Testing
+
+Confirm that the ESP32 correctly detects incoming pulses using the interrupt pin.
+
+### CPM Testing
+
+Verify that the program correctly converts the number of detected pulses into CPM.
+
+### OLED Testing
+
+Check that CPM and radiation dose values are displayed correctly.
+
+### Wi-Fi Testing
+
+Confirm that the ESP32 connects successfully to the configured Wi-Fi network.
+
+### Blynk Testing
+
+Check whether CPM and dose-rate values are successfully transmitted to Blynk.
+
+### Buzzer Testing
+
+Confirm that the buzzer provides an audible indication when radiation events are detected.
+
+### Calibration
+
+Compare the readings with a known reference detector where possible.
+
+Accurate µSv/h measurements require calibration appropriate to the specific GM tube, detector geometry and radiation type.
+
+---
+
+## Project Information
+
+**Project Title:**
+IoT-Based Handheld Geiger Counter Using ESP32
+
+**Department:**
+B.Tech Mechatronics
+
+**Project Type:**
+Mini Project
+
+### Team Members
+
+* Ashwath R - 23UMT006
+* Mohan Raj A - 23UMT023
+* Lokeshvar K - 23UMT017
+* Thaffin Ahmed H - 23UMT036
+
+### Project Guide
+
+Mr. Jagan
+Professor, Department of Mechatronics
+
+---
+
+## References
+
+1. Espressif Systems - ESP32 Technical Documentation
+2. Arduino - Arduino IDE Documentation
+3. Blynk - Blynk IoT Platform Documentation
+4. SparkFun Electronics - Geiger Counter Documentation
+5. Geiger-Müller Tube Technical Documentation
+6. Research literature on IoT-based Geiger-Müller radiation monitoring systems
+7. Adafruit - OLED Display Documentation
+
+---
+
+## Disclaimer
+
+This project is an educational and research prototype.
+
+Radiation dose values calculated from CPM depend on the GM tube, detector geometry, radiation energy and calibration factor.
+
+The device should not be considered a substitute for certified and calibrated radiation monitoring equipment used for professional health, medical, nuclear or occupational safety decisions.
+
+---
+
+## Conclusion
+
+This project demonstrates the development of a portable IoT-based radiation monitoring system using an ESP32 and a Geiger-Müller tube.
+
+The ESP32 processes radiation pulses, calculates Counts Per Minute, estimates radiation dose rate and displays the measurements on an OLED screen.
+
+The built-in Wi-Fi capability of the ESP32 enables radiation measurements to be transmitted to Blynk IoT for remote smartphone monitoring.
+
+The project demonstrates how embedded systems, radiation sensing and IoT technology can be combined to develop a low-cost and portable radiation monitoring solution for educational, research and environmental monitoring applications.
